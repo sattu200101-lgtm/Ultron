@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULTRON // Voice-First Neural AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="hud-bg-grid"></div>
+  <div class="hud-glow hud-glow-orange"></div>
+  <div class="hud-glow hud-glow-blue"></div>
+
+  <div class="app-shell">
+    <!-- TOP COMMAND BAR -->
+    <header class="topbar hud-panel">
+      <div class="brand">
+        <div class="brand-emblem">
+          <span class="emblem-ring"></span>
+          <span class="emblem-core"></span>
+        </div>
+        <div>
+          <div class="brand-title">ULTRON <span class="ver-tag">v4.0</span></div>
+          <div class="brand-sub">VOICE-FIRST NEURAL COMMAND &amp; CHATBOT</div>
+        </div>
+      </div>
+
+      <div class="status-cluster">
+        <div class="pill" id="core-status-pill">
+          <span class="dot dot-blue"></span>
+          <span id="core-status-text">LINKING CORE...</span>
+        </div>
+        <div class="pill" id="voice-engine-pill" title="Active Speech Output Engine">
+          <span class="dot dot-orange"></span>
+          <span id="voice-engine-text">VOICE: AUTO</span>
+        </div>
+        <div class="pill mono" id="hud-clock">--:--:--</div>
+      </div>
+
+      <div class="top-controls">
+        <label class="select-wrap" title="Brain Model">
+          <span class="ctrl-label">BRAIN</span>
+          <select id="model-select">
+            <option value="gemini-flash-latest">gemini-flash-latest</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-pro-latest">gemini-pro-latest</option>
+          </select>
+        </label>
+
+        <label class="select-wrap" title="Voice Profile">
+          <span class="ctrl-label">VOICE</span>
+          <select id="voice-select">
+            <option value="pNInz6obpgDQGcFmaJgB">Adam (ElevenLabs)</option>
+            <option value="gemini:Charon">Charon (Neural)</option>
+          </select>
+        </label>
+
+        <button class="icon-btn" id="btn-mute" title="Toggle Spoken Replies">🔊</button>
+        <button class="icon-btn" id="btn-settings" title="Core &amp; API Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN HUD -->
+    <main class="hud-grid">
+      <!-- LEFT: VOICE REACTOR CORE -->
+      <section class="panel-core hud-panel">
+        <div class="panel-header">
+          <span class="panel-title">NEURAL VOICE CORE</span>
+          <span class="state-badge" id="orb-state-badge">STANDBY</span>
+        </div>
+
+        <div class="orb-stage">
+          <canvas id="orb-canvas" width="320" height="320"></canvas>
+          <button class="orb-trigger" id="btn-mic" title="Click to Speak (Space / Mic)">
+            <span class="mic-icon">🎙️</span>
+            <span class="mic-label" id="mic-btn-label">TAP TO SPEAK</span>
+          </button>
+        </div>
+
+        <div class="live-transcript-box">
+          <div class="transcript-label">AUDIO CAPTURE</div>
+          <div id="live-transcript" class="transcript-text">Ready for voice command or question...</div>
+        </div>
+
+        <div class="voice-modes">
+          <button class="mode-btn" id="btn-handsfree" aria-pressed="false">
+            <span class="mode-dot"></span>
+            HANDS-FREE ("HEY ULTRON")
+          </button>
+          <button class="mode-btn danger-outline" id="btn-stop-speak" disabled>
+            ⏹ STOP VOICE
+          </button>
+        </div>
+
+        <div class="quick-prompts">
+          <div class="quick-label">TACTICAL COMMANDS</div>
+          <div class="chip-grid">
+            <button class="cmd-chip" data-prompt="Play synthwave cyberpunk music on YouTube">▶ YouTube Music</button>
+            <button class="cmd-chip" data-prompt="Schedule a team sync tomorrow at 3 PM with Google Meet">📅 Book Meet</button>
+            <button class="cmd-chip" data-prompt="What is on my calendar and what do you remember about me?">🧠 Recall Brief</button>
+            <button class="cmd-chip" data-prompt="Call Command Support">📞 Voice Call</button>
+            <button class="cmd-chip" data-prompt="Explain quantum entanglement in 3 crisp sentences">💬 Ask Ultron</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: CHATBOT & TRANSCRIPT -->
+      <section class="panel-chat hud-panel">
+        <div class="panel-header">
+          <span class="panel-title">DIALOGUE &amp; TELEMETRY STREAM</span>
+          <div class="header-actions">
+            <label class="toggle-mini" title="Keep replies concise for voice output">
+              <input type="checkbox" id="chk-voice-concise" checked />
+              <span>Voice-First Replies</span>
+            </label>
+            <button class="mini-btn" id="btn-clear-chat" title="Clear conversation history">Clear</button>
+          </div>
+        </div>
+
+        <div class="chat-stream" id="chat-stream"></div>
+
+        <form class="chat-composer" id="chat-form">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Ask Ultron anything, or command YouTube, Calendar, Meet, Calls, Memory..."
+            autocomplete="off"
+          />
+          <button type="button" class="composer-mic" id="btn-composer-mic" title="Voice Input">🎙️</button>
+          <button type="submit" class="composer-send" id="btn-send">TRANSMIT</button>
+        </form>
+      </section>
+
+      <!-- RIGHT: INTEGRATED TOOLS BAY -->
+      <section class="panel-tools hud-panel">
+        <div class="tool-tabs" role="tablist">
+          <button class="tool-tab active" data-tab="youtube">▶ YouTube</button>
+          <button class="tool-tab" data-tab="calendar">📅 Calendar <span class="tab-count" id="count-cal">0</span></button>
+          <button class="tool-tab" data-tab="comms">📞 Meet &amp; Calls</button>
+          <button class="tool-tab" data-tab="memory">🧠 Memory <span class="tab-count" id="count-mem">0</span></button>
+        </div>
+
+        <!-- TAB 1: YOUTUBE -->
+        <div class="tool-pane active" id="tab-youtube">
+          <form class="inline-form" id="yt-search-form">
+            <input type="text" id="yt-query" placeholder="Search YouTube videos or music..." />
+            <button type="submit" class="btn-blue">Search</button>
+          </form>
+          <div class="yt-player-wrap hidden" id="yt-player-wrap">
+            <div class="yt-player-head">
+              <span id="yt-now-playing" class="truncate">Now Playing</span>
+              <div class="yt-head-btns">
+                <a id="yt-ext-link" href="#" target="_blank" rel="noopener" class="mini-btn">Open ↗</a>
+                <button type="button" id="yt-close-player" class="mini-btn">✕</button>
+              </div>
+            </div>
+            <div class="yt-iframe-box">
+              <iframe id="yt-iframe" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="tool-list" id="yt-results">
+            <div class="empty-state">Ask Ultron to play or search any YouTube video, or search above.</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CALENDAR -->
+        <div class="tool-pane" id="tab-calendar">
+          <div class="pane-toolbar">
+            <button type="button" class="btn-orange-sm" id="btn-toggle-evt-form">+ New Event</button>
+            <a href="/api/calendar.ics" class="mini-btn">⬇ Export .ICS</a>
+          </div>
+          <form class="stack-form hidden" id="cal-form">
+            <input type="text" id="cal-title" placeholder="Event title" required />
+            <input type="datetime-local" id="cal-start" required />
+            <input type="text" id="cal-desc" placeholder="Notes / agenda (optional)" />
+            <label class="toggle-mini"><input type="checkbox" id="cal-meet" checked /> <span>Attach Google Meet</span></label>
+            <button type="submit" class="btn-blue">Save Event</button>
+          </form>
+          <div class="tool-list" id="cal-list"></div>
+        </div>
+
+        <!-- TAB 3: MEET & CALLS -->
+        <div class="tool-pane" id="tab-comms">
+          <div class="comms-hero">
+            <button type="button" class="btn-orange-full" id="btn-instant-meet">📹 Launch Instant Google Meet</button>
+          </div>
+          <div class="sub-section">
+            <div class="sub-head">
+              <span>CONTACTS &amp; QUICK DIAL</span>
+              <button type="button" class="mini-btn" id="btn-toggle-cnt-form">+ Contact</button>
+            </div>
+            <form class="stack-form hidden" id="cnt-form">
+              <input type="text" id="cnt-name" placeholder="Name" required />
+              <input type="text" id="cnt-phone" placeholder="Phone (e.g. +1-555-0199)" />
+              <input type="email" id="cnt-email" placeholder="Email (optional)" />
+              <button type="submit" class="btn-blue">Save Contact</button>
+            </form>
+            <div class="tool-list compact" id="contacts-list"></div>
+          </div>
+          <div class="sub-section">
+            <div class="sub-head"><span>RECENT CALLS &amp; MEETS</span></div>
+            <div class="tool-list compact" id="comms-log"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MEMORY BANK -->
+        <div class="tool-pane" id="tab-memory">
+          <form class="inline-form" id="mem-form">
+            <select id="mem-cat">
+              <option value="fact">Fact</option>
+              <option value="preference">Pref</option>
+              <option value="person">Person</option>
+              <option value="task">Task</option>
+              <option value="note">Note</option>
+            </select>
+            <input type="text" id="mem-input" placeholder="Teach Ultron something to remember..." required />
+            <button type="submit" class="btn-orange-sm">Store</button>
+          </form>
+          <input type="text" id="mem-filter" class="search-mini" placeholder="Filter memories..." />
+          <div class="tool-list" id="mem-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ACTIVE CALL HUD OVERLAY -->
+  <div class="modal-backdrop hidden" id="call-overlay">
+    <div class="call-card hud-panel">
+      <div class="call-pulse"></div>
+      <div class="call-tag" id="call-mode-tag">VOICE LINK ACTIVE</div>
+      <h2 id="call-target-name">Contact</h2>
+      <p id="call-target-sub" class="mono"></p>
+      <div class="call-timer mono" id="call-timer">00:00</div>
+      <div class="call-actions">
+        <a id="call-external-btn" href="#" target="_blank" rel="noopener" class="btn-blue">Open System Dialer / Meet ↗</a>
+        <button type="button" id="call-hangup-btn" class="btn-danger">End Call</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="settings-card hud-panel">
+      <div class="panel-header">
+        <span class="panel-title">NEURAL CORE CONFIGURATION</span>
+        <button type="button" class="mini-btn" id="btn-close-settings">✕</button>
+      </div>
+      <form id="settings-form" class="stack-form">
+        <label class="field-lbl">Gemini Brain API Key <span id="masked-gemini" class="mono muted"></span>
+          <input type="password" id="set-gemini-key" placeholder="Leave blank to keep existing key" />
+        </label>
+        <label class="field-lbl">ElevenLabs Voice API Key <span id="masked-el" class="mono muted"></span>
+          <input type="password" id="set-el-key" placeholder="Leave blank to keep existing key" />
+        </label>
+        <label class="field-lbl">Default Neural Voice Fallback (Gemini TTS)
+          <select id="set-gemini-voice">
+            <option value="Charon">Charon (Deep / Tactical)</option>
+            <option value="Fenrir">Fenrir (Resonant / Bold)</option>
+            <option value="Orus">Orus (Firm / Clear)</option>
+            <option value="Puck">Puck (Upbeat)</option>
+            <option value="Kore">Kore (Warm)</option>
+            <option value="Aoede">Aoede (Smooth)</option>
+          </select>
+        </label>
+        <div class="settings-note" id="settings-voice-note">
+          ElevenLabs voices are queried live. If your ElevenLabs key lacks <code>text_to_speech</code> permission, Ultron seamlessly switches to Gemini Neural TTS or Browser Speech so voice replies never break.
+        </div>
+        <button type="submit" class="btn-orange-full">Save Configuration</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/orb.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
